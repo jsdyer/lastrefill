@@ -31,6 +31,12 @@ def main():
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
                 page.locator('#summary strong').wait_for()
                 assert 'Second Beach' in page.locator('#stops').inner_text()
+                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/?radius=100&filter=year&from=800#stops")
+                page.get_by_text("Stanley Park - Second Beach is 1,066 m ahead", exact=False).wait_for()
+                assert page.locator('#radius').input_value() == '100'
+                assert page.locator('#stops a[href*="mapid"]').count() >= 1
+                assert 'from=800' in page.locator('#example-link').get_attribute('href')
+                page.locator('#radius').select_option('250')
                 page.locator('#filter').select_option('all')
                 page.get_by_text('Second Beach pool deck', exact=True).wait_for()
                 assert '10:00 am' in page.locator('#stops').inner_text()

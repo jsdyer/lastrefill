@@ -2,15 +2,49 @@ const $=id=>document.getElementById(id);
 const km=m=>(m/1000).toFixed(2);
 const node=(tag,text,css)=>{const e=document.createElement(tag); if(text!=null)e.textContent=text; if(css)e.className=css; return e;};
 let data,tracks,title,worker,last,fileSelection=0;
+let openLinkedReading = location.hash === '#stops' && new URLSearchParams(location.search).has('from');
 function reset(){fileSelection++;tracks=[data.route];title='English Bay to Second Beach';$('file').value='';$('error').textContent='';calculate();}
 function calculate(){
   if(!data)return;
   worker?.terminate();
+  last = null;
+  $('example-reading').hidden = true;
   worker=new Worker('./worker.mjs',{type:'module'});
   $('summary').textContent='Measuring route…';
   worker.onmessage=({data:result})=>{last=result;draw();};
   worker.onerror=()=>{$('error').textContent='The route could not be measured. Try the example or a smaller GPX.';};
   worker.postMessage({tracks,records:data,radius:Number($('radius').value),filter:$('filter').value});
+}
+function cityFountain(id) {
+  const url = new URL('https://opendata.vancouver.ca/api/explore/v2.1/catalog/datasets/drinking-fountains/records');
+  url.searchParams.set('where', 'mapid="' + id + '"');
+  url.searchParams.set('limit', '1');
+  return url.href;
+}
+
+function readExample() {
+  const isExample = tracks[0] === data.route;
+  $('example-reading').hidden = !isExample;
+  if (!isExample || !last) return;
+  const input = $('from-metres');
+  const furthest = Math.round(last.total);
+  input.max = String(furthest);
+  const from = Math.min(furthest, Math.max(0, Math.round(input.valueAsNumber || 0)));
+  input.value = String(from);
+  const next = last.visits.find(v => v.facility.kind === 'Fountain' && Math.round(v.at) >= from);
+  const reading = $('next-reading');
+  if (next) {
+    const at = Math.round(next.at);
+    reading.textContent = next.facility.name + ' is ' + (at - from).toLocaleString('en-CA') +
+      ' m ahead (' + at.toLocaleString('en-CA') + ' m along the route minus ' + from.toLocaleString('en-CA') +
+      ' m). Its mapped position is ' + Math.round(next.offset) + ' m off the route.';
+  } else {
+    reading.textContent = 'No matching fountain ahead of this position on the example route.';
+  }
+  const link = new URL(location.pathname, location.origin);
+  link.search = new URLSearchParams({radius:$('radius').value, filter:$('filter').value, from:String(from)});
+  link.hash = 'stops';
+  $('example-link').href = link.href;
 }
 function draw(){
   const {total,visits,sections,longest}=last;
@@ -30,8 +64,18 @@ function draw(){
     if(f.location && f.location!==f.name)body.append(node('p',f.location));
     if(f.kind==='Fountain')body.append(node('p',(f.season || 'Operating season unknown')+' · '+km(gap || 0)+' km since preceding refill or section start'));
     else body.append(node('p','Winter: '+(f.winter || 'unknown')+' · Summer: '+(f.summer || 'unknown')+' · Wheelchair access: '+(f.accessible || 'unknown')));
+    if(f.kind === 'Fountain' && f.id) {
+      const source = node('a','City fountain record · '+f.id);
+      source.href = cityFountain(f.id);
+      body.append(node('p',Math.round(at).toLocaleString('en-CA')+' m along the route'),source);
+    }
     if(f.note)body.append(node('p',f.note));
     row.append(body);list.append(row);
+  }
+  readExample();
+  if (openLinkedReading) {
+    openLinkedReading = false;
+    $('example-reading').scrollIntoView();
   }
 }
 function readGPX(xml){
@@ -50,10 +94,17 @@ function readGPX(xml){
   return groups;
 }
 $('file').onchange=async()=>{try{const selection=++fileSelection;const f=$('file').files[0];if(!f)return;if(f.size>12*1024*1024)throw Error('Choose a GPX smaller than 12 MB.');const xml=await f.text();if(selection!==fileSelection)return;tracks=readGPX(xml);title=f.name;$('error').textContent='';calculate();}catch(e){$('error').textContent=e.message;$('file').value='';}};
+$('from-metres').onchange=()=>{if(last)readExample();};
 $('example').onclick=()=>{if(data)reset();}; for(const id of ['radius','filter'])$(id).onchange=calculate;
 $('wash').onchange=()=>{if(last)draw();};
 try{
   const [records,meta]=await Promise.all(['data','status'].map(async f=>{const r=await fetch('./'+f+'.json');if(!r.ok)throw Error();return r.json();}));
   data=records;$('dates').textContent='Retrieved '+meta.retrieved+'. '+meta.fountains+' fountain records (city release '+meta.dates.fountains+', '+meta.unknown+' unknown seasons) and '+meta.washrooms+' washrooms (city release '+meta.dates.washrooms+').';
+  const options = new URLSearchParams(location.search);
+  for (const id of ['radius','filter']) {
+    if (Array.from($(id).options).some(item => item.value === options.get(id))) $(id).value = options.get(id);
+  }
+  const start = options.get('from');
+  if (start !== null && /^\d{1,7}$/.test(start)) $('from-metres').value = start;
   reset();
 }catch{$('summary').textContent='City data could not be loaded. Reload this page to retry.';}

@@ -6,6 +6,8 @@
 On the English Bay ride, compare posted year-round fountains with all mapped seasons. The Second Beach pool-deck fountain appears in the second view. Open a GPX to see distances along your own track, washroom hours and the kilometres where Vancouver’s municipal coverage ends.
 <!-- /coolcode:guide -->
 
+A [saved example reading](https://coolcode.ca/lastrefill/?radius=100&filter=year&from=800#stops) opens the English Bay track at 800 metres with a 100-metre search radius and posted year-round fountains. The reading shows the subtraction behind the remaining distance. Each listed fountain links to its City of Vancouver MAPID. The link beside the reading carries the current example settings.
+
 ## Reading your route
 
 The default counts fountains with explicit year-round operation. All mapped seasons also includes unknown seasons, so a stop in that view may be closed. City fountain data last changed in June 2022. The app shows each dataset's source date independently of its retrieval date. Washrooms show both summer and winter posted hours and reported wheelchair access. They do not count as refill stops. At English Bay Beach Park the usual winter bathhouse opening time is 10 a.m. The exports have no live closure status. [Stanley Park notices](https://vancouver.ca/parks-recreation-culture/stanley-park.aspx) and [park washroom listings](https://covapp.vancouver.ca/parkfinder/FindFacilityType.aspx?InFT=53) provide separate operating information.
