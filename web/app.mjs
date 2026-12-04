@@ -1,3 +1,4 @@
+import {places,mapLink} from './places.mjs';
 const $=id=>document.getElementById(id);
 const km=m=>(m/1000).toFixed(2);
 const node=(tag,text,css)=>{const e=document.createElement(tag); if(text!=null)e.textContent=text; if(css)e.className=css; return e;};
@@ -10,25 +11,25 @@ function selectCity(name) {
   city = name;
   data = cities[city];
   $('city').value = city;
-  $('example').textContent = toronto() ? 'Use The Esplanade example' : 'Use the English Bay example';
-  $('rider-title').textContent = toronto() ? 'Next fountain on the example line' : 'Next fountain on the English Bay ride';
-  document.querySelector('label[for="from-metres"]').textContent = toronto() ? 'Position in metres from the west end' : 'Rider position in metres from English Bay';
-  $('wash-options').hidden = toronto();
-  $('city-note').textContent = toronto()
-    ? 'Toronto park water is seasonal, usually May to October. Status dates can be old. Confirm before relying on a stop. No washrooms in this layer.'
-    : 'City of Vancouver facilities only. Choose Toronto above for a Toronto track.';
-  $('filter').replaceChildren(...(toronto()
-    ? [new Option('City marked open (check date)', 'open'),new Option('All mapped, including closures', 'all'),new Option('Year-round only (none listed)', 'year')]
-    : [new Option('Posted year-round only','year'),new Option('All mapped seasons','all')]));
+  const place=places[city];
+  $('example').textContent='Use the '+place.name+' example';
+  $('rider-title').textContent='Next fountain on the example';
+  document.querySelector('label[for="from-metres"]').textContent='Position in metres from the start';
+  $('wash-options').hidden=!data.facilities.some(f=>f.kind==='Washroom');
+  $('city-note').textContent=place.note+(city==='vancouver'?'':' The example line illustrates distance only and provides no directions.');
+  $('browse').textContent='Browse '+place.name+' facilities';
+  $('browse').href='./cities/'+city+'/';
+  $('filter').replaceChildren(...place.filters.map(([value,label])=>new Option(label,value)));
   if (example) reset();
   else calculate();
 }
 let openLinkedReading = location.hash === '#stops' && new URLSearchParams(location.search).has('from');
-function reset(){fileSelection++;tracks=[data.route];title=toronto()?'The Esplanade · straight-line example':'English Bay to Second Beach';$('file').value='';$('error').textContent='';calculate();}
+function reset(){fileSelection++;tracks=[data.route];title=places[city].example;$('file').value='';$('error').textContent='';calculate();}
 function calculate(){
   if(!data || !tracks)return;
   worker?.terminate();
   $('stops').replaceChildren();
+  $('gap-list').hidden=true;
   $('diagram').replaceChildren();
   $('coverage').textContent='';
   $('routeName').textContent=title;
@@ -68,14 +69,14 @@ function readExample() {
   }
   const link = new URL(location.pathname, location.origin);
   link.search = new URLSearchParams({radius:$('radius').value, filter:$('filter').value, from:String(from)});
-  if (toronto()) link.searchParams.set('city',city);
+  if (city!=='vancouver') link.searchParams.set('city',city);
   link.hash = 'stops';
   $('example-link').href = link.href;
 }
 function draw(){
   const {total,visits,sections,longest}=last;
   $('routeName').textContent=title;
-  const summary=$('summary'); summary.replaceChildren(node('span','Longest covered gap','eyebrow'),node('strong',longest ? km(longest.to-longest.from)+' km' : 'Outside coverage'),node('p',longest ? longest.start+' → '+longest.end : 'This track does not enter the City of '+(toronto()?'Toronto':'Vancouver')+'.'));
+  const summary=$('summary'); summary.replaceChildren(node('span','Longest covered gap','eyebrow'),node('strong',longest ? km(longest.to-longest.from)+' km' : 'Outside coverage'),node('p',longest ? longest.start+' → '+longest.end : 'This track does not enter the City of '+places[city].name+'.'));
   if (toronto()) {
     const warning = $('filter').value==='all'
       ? 'Inventory only. Closed stops count in this gap.'
@@ -83,12 +84,24 @@ function draw(){
       : 'Only records marked open count. Check the posting date. Winter shutdowns may apply.';
     summary.append(node('p',warning));
   }
+  if(city==='hamilton')summary.append(node('p','Operating seasons are unknown. Confirm service before relying on this gap.'));
+  if(city==='ottawa')summary.append(node('p','The latest fountain record edit is '+data.dates.latest_fountain_edit+'. Check current hours.'));
+  const gaps=$('gaps');
+  gaps.replaceChildren();
+  const ranked=last.gaps.filter(g=>g.to>g.from).sort((a,b)=>(b.to-b.from)-(a.to-a.from));
+  $('gap-list').hidden=!ranked.length;
+  $('gap-label').textContent='Compare '+ranked.length+' refill gap'+(ranked.length===1?'':'s')+' · longest first';
+  for(const g of ranked.slice(0,20)){
+    const li=node('li');
+    li.append(node('strong',km(g.to-g.from)+' km'),document.createTextNode(' · '+g.start+' → '+g.end+' ('+km(g.from)+'–'+km(g.to)+' km along the track)'));
+    gaps.append(li);
+  }
   const visible=visits.filter(v=>$('wash').checked || v.facility.kind==='Fountain');
   const diagram=$('diagram'); diagram.replaceChildren(); diagram.setAttribute('aria-hidden','true');
   for(const s of sections){const el=node('div',null,s.covered?'line':'line outside');el.style.left=(100*s.from/total)+'%';el.style.width=(100*(s.to-s.from)/total)+'%';diagram.append(el);}
   for(const v of visible){const el=node('i',null,v.facility.kind==='Fountain'?'dot':'dot wash');el.style.left=(100*v.at/total)+'%';diagram.append(el);}
   const outside=sections.filter(s=>!s.covered);
-  $('coverage').textContent=km(total)+' km of recorded track · '+tracks.length+' track section'+(tracks.length===1?'':'s')+'. '+(outside.length ? 'Outside city coverage at '+outside.map(s=>km(s.from)+'–'+km(s.to)+' km').join(', ')+'.':'Entire track within '+(toronto()?'Toronto':'Vancouver')+' coverage.')+' Gaps include the ends of each covered section. Separate GPX segments are measured independently.';
+  $('coverage').textContent=km(total)+' km of recorded track · '+tracks.length+' track section'+(tracks.length===1?'':'s')+'. '+(outside.length ? 'Outside city coverage at '+outside.map(s=>km(s.from)+'–'+km(s.to)+' km').join(', ')+'.':'Entire track within '+places[city].name+' coverage.')+' Gaps include the ends of each covered section. Separate GPX segments are measured independently.';
   const list=$('stops');list.replaceChildren();
   if(!visible.length)list.append(node('p','No matching facilities. Try increasing the search distance or changing the season filter.'));
   for(const {facility:f,at,offset,gap} of visible){
@@ -96,15 +109,24 @@ function draw(){
     const body=node('div');body.append(node('small',f.kind+' · '+Math.round(offset)+' m off route'),node('h4',f.name));
     if(f.location && f.location!==f.name)body.append(node('p',f.location));
     if(f.kind==='Fountain')body.append(node('p',(f.season || 'Operating season unknown')+' · '+km(gap || 0)+' km since preceding refill or section start'));
-    else body.append(node('p','Winter: '+(f.winter || 'unknown')+' · Summer: '+(f.summer || 'unknown')+' · Wheelchair access: '+(f.accessible || 'unknown')));
-    if(f.kind === 'Fountain' && f.id) {
+    else if(city==='vancouver')body.append(node('p','Winter: '+(f.winter || 'unknown')+' · Summer: '+(f.summer || 'unknown')+' · Wheelchair access: '+(f.accessible || 'unknown')));
+    if(city==='vancouver' && f.kind === 'Fountain' && f.id) {
       const source = node('a','City fountain record · '+f.id);
-      if (toronto()) {
-        source.textContent = 'Toronto inventory · asset '+f.id;
-        source.href = 'https://open.toronto.ca/dataset/parks-drinking-fountains/';
-      } else source.href = cityFountain(f.id);
+      source.href = cityFountain(f.id);
       body.append(node('p',Math.round(at).toLocaleString('en-CA')+' m along the route'),source);
     }
+    if(city!=='vancouver'){
+      const source=node('a',places[city].name+' inventory · '+f.id);
+      source.href=places[city][f.kind];
+      body.append(source);
+    }
+    const map=node('a','View facility on OpenStreetMap');
+    map.href=mapLink(f);
+    map.rel='noreferrer';
+    map.target='_blank';
+    const mapRow=node('p');
+    mapRow.append(map);
+    body.append(mapRow);
     if(f.note)body.append(node('p',f.note));
     row.append(body);list.append(row);
   }
@@ -140,32 +162,43 @@ async function load(name) {
   return response.json();
 }
 const options = new URLSearchParams(location.search);
-const wanted = options.get('city')==='toronto' ? 'toronto' : 'vancouver';
+const wanted=Object.hasOwn(places,options.get('city'))?options.get('city'):'vancouver';
 async function loadCity(name) {
   if (name==='toronto') {
     const records=await load('toronto');
     const d=records.dates;
     $('toronto-dates').textContent='Retrieved '+records.retrieved+'. '+records.count+' seasonal water points (export '+d.fountains+'). Ward export '+d.boundary+'.';
+    try{
+      const wash=await load('toronto-washrooms');
+      records.facilities.push(...wash.facilities);
+      $('toronto-dates').textContent+=' '+wash.washrooms+' washrooms (export '+wash.dates.washrooms+', retrieved '+wash.retrieved+').';
+    }catch{$('toronto-dates').textContent+=' Toronto washrooms could not load.';}
     cities.toronto=records;
+  } else if(name==='hamilton'||name==='ottawa'){
+    const records=await load(name),d=records.dates;
+    cities[name]=records;
+    $(name+'-dates').textContent='Retrieved '+records.retrieved+'. '+records.fountains+' fountains. '+
+      (name==='hamilton'?records.washrooms+' park washrooms. Layer edits · fountains '+d.fountains+', washrooms '+d.washrooms+'. ':
+      'Latest fountain row edit '+d.latest_fountain_edit+'. ' )+'Boundary source '+d.boundary+'.';
   } else {
     const [records,meta]=await Promise.all([load('data'),load('status')]);
     $('dates').textContent='Retrieved '+meta.retrieved+'. '+meta.fountains+' fountain records (city release '+meta.dates.fountains+', '+meta.unknown+' unknown seasons) and '+meta.washrooms+' washrooms (city release '+meta.dates.washrooms+').';
     cities.vancouver=records;
   }
 }
-await Promise.all(['vancouver','toronto'].map(async name=>{
+await Promise.all(Object.keys(places).map(async name=>{
   try { await loadCity(name); }
   catch {
     $('city').querySelector('[value="'+name+'"]').disabled=true;
-    $(name==='toronto'?'toronto-dates':'dates').textContent='City data unavailable. Reload to retry.';
+    $(name==='vancouver'?'dates':name+'-dates').textContent='City data unavailable. Reload to retry.';
   }
 }));
-if (cities.vancouver || cities.toronto) {
+if (Object.keys(cities).length) {
   $('city').disabled=$('file').disabled=false;
   const available=Boolean(cities[wanted]);
   if (!available) openLinkedReading=false;
   selectCity(available ? wanted : Object.keys(cities)[0]);
-  if (!available) $('error').textContent='The requested city could not load. Showing the other city’s example.';
+  if (!available) $('error').textContent='The requested city could not load. Showing another city’s example.';
   else {
     for (const id of ['radius','filter']) {
       if (Array.from($(id).options).some(item => item.value === options.get(id))) $(id).value = options.get(id);

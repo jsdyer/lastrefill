@@ -1,7 +1,7 @@
 {
   "id": "lastrefill",
   "title": "Last Refill",
-  "description": "Find gaps between mapped water stops along a private GPX route in Vancouver or Toronto. Check city boundaries, seasonal operation and posted closures.",
+  "description": "Search drinking fountains and washrooms in Vancouver, Toronto, Hamilton and Ottawa. Compare refill gaps along a private GPX track or try a city example.",
   "category": "places",
   "tags": [
     "Vancouver",
@@ -12,7 +12,10 @@
     "Toronto",
     "Ontario",
     "drinking fountains",
-    "bottle filling"
+    "bottle filling",
+    "Hamilton",
+    "Ottawa",
+    "refill gaps"
   ],
   "icon": "route",
   "url": "/lastrefill/",
@@ -21,7 +24,7 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Vancouver supplies fountains, washrooms and bikeways. Toronto supplies seasonal park fountains and bottle fillers with dated status reports. Each city has a separate coverage boundary.",
+    "detail": "Municipal inventories include Vancouver seasons, Toronto park water and washroom postings, Hamilton bottle fillers and Ottawa indoor and outdoor fountains. Ottawa has no washroom layer. Check source dates and local access.",
     "cadence": "Daily",
     "probes": [
       {
@@ -85,7 +88,50 @@
           "dates",
           "fountains"
         ]
+      },
+      {
+        "label": "Hamilton retrieved",
+        "url": "https://coolcode.ca/lastrefill/hamilton-status.json",
+        "path": [
+          "retrieved"
+        ],
+        "count_at": {
+          "path": [
+            "fountains"
+          ],
+          "unit": "fountains"
+        }
+      },
+      {
+        "label": "Ottawa retrieved",
+        "url": "https://coolcode.ca/lastrefill/ottawa-status.json",
+        "path": [
+          "retrieved"
+        ],
+        "count_at": {
+          "path": [
+            "fountains"
+          ],
+          "unit": "fountains"
+        }
+      },
+      {
+        "label": "Toronto washrooms retrieved",
+        "url": "https://coolcode.ca/lastrefill/toronto-washrooms-status.json",
+        "path": [
+          "retrieved"
+        ],
+        "count_at": {
+          "path": [
+            "washrooms"
+          ],
+          "unit": "washrooms"
+        }
       }
     ]
+  },
+  "result_directory": {
+    "path": "cities/",
+    "title": "Municipal drinking fountains and washrooms"
   }
 }

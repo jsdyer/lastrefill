@@ -71,7 +71,7 @@ export function analyze(tracks, data, radius, filter) {
   const visits=[], sections=[], gaps=[];
   const edges=boundaryEdges(data.boundary);
   const facilities=data.facilities.filter(f => f.kind!=='Fountain' || filter==='all' ||
-    (filter==='open' ? f.markedOpen===true : yearRound(f.season)));
+    (filter==='open' ? f.markedOpen===true : filter==='bottle' ? f.bottle===true : filter==='outdoor' ? f.outdoor===true : yearRound(f.season)));
   let total=0;
   for (const [track,points] of tracks.entries()) {
     let active=new Map();
@@ -117,5 +117,5 @@ export function analyze(tracks, data, radius, filter) {
     gaps.push({from,to:s.to,start:label,end:'Covered section ends'});
   }
   const longest=gaps.reduce((best,g)=>!best || g.to-g.from>best.to-best.from ? g : best,null);
-  return {total,visits,sections,longest};
+  return {total,visits,sections,longest,gaps};
 }

@@ -63,7 +63,7 @@ def main():
                 page.locator('#filter').select_option('all')
                 page.locator('#stops a[href*="toronto.ca"]').first.wait_for()
                 assert 'city=toronto' in page.locator('#example-link').get_attribute('href')
-                assert not page.locator('#wash').is_visible()
+                assert page.locator('#wash').is_visible()
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                 page.locator('#filter').select_option('year')
                 page.get_by_text('No matching facilities.',exact=False).wait_for()
@@ -73,6 +73,27 @@ def main():
                 page.locator('#city').select_option('vancouver')
                 page.get_by_text('This track does not enter the City of Vancouver.').wait_for()
                 assert page.locator('#routeName').inner_text()=='toronto.gpx'
+                base = f"http://127.0.0.1:{server.server_port}/example-tool/"
+                page.set_viewport_size({"width": 320, "height": 760})
+                for city,feature in [('hamilton','bottle'), ('ottawa','outdoor')]:
+                    page.goto(base+'?city='+city)
+                    page.locator('#summary strong').wait_for()
+                    assert page.locator('#city').input_value()==city
+                    page.locator('#filter').select_option(feature)
+                    page.locator('#gap-list summary').click()
+                    page.locator('#gaps li').first.wait_for()
+                    assert page.locator('#stops a[href*="openstreetmap"]').count()
+                    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                    page.locator('#browse').click()
+                    page.locator('#type').select_option(feature)
+                    assert page.locator('article:visible').count()==15
+                    page.locator('#more').click()
+                    assert page.locator('article:visible').count()>15
+                    page.locator('#query').fill('unlikely-match-999')
+                    assert 'No matches' in page.locator('#count').inner_text()
+                    page.locator('#query').fill('Park')
+                    assert page.locator('article:visible').count()
+                    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed")

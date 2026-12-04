@@ -44,3 +44,15 @@ test('Toronto clips a crossing and excludes a Vancouver route',()=>{
  assert.deepEqual(r.sections.map(s=>s.covered),[false,true,false]);
  assert.equal(analyze([data.route],toronto,100,'all').longest,null);
 });
+
+for(const [city,filter] of [['hamilton','bottle'],['ottawa','outdoor'],['ottawa','year']]){
+ test(city+' example respects '+filter+' and partitions the covered route',()=>{
+  const d=JSON.parse(fs.readFileSync(new URL('../web/'+city+'.json',import.meta.url)));
+  const all=analyze([d.route],d,200,'all'),subset=analyze([d.route],d,200,filter);
+  const stops=subset.visits.filter(v=>v.facility.kind==='Fountain');
+  assert.ok(stops.length>0 && subset.visits.length<all.visits.length);
+  assert.ok(stops.every(({facility:f})=>filter==='year'?f.season==='Year-round':f[filter]));
+  assert.ok(Math.abs(subset.gaps.reduce((n,g)=>n+g.to-g.from,0)-subset.total)<0.001);
+  assert.deepEqual(subset.gaps,analyze([d.route],{...d,facilities:d.facilities.filter(f=>f.kind==='Fountain')},200,filter).gaps);
+ });
+}
