@@ -1,14 +1,18 @@
 {
   "id": "lastrefill",
   "title": "Last Refill",
-  "description": "Find the longest gap between mapped drinking fountains on a private Vancouver GPX route.",
+  "description": "Find gaps between mapped water stops along a private GPX route in Vancouver or Toronto. Check city boundaries, seasonal operation and posted closures.",
   "category": "places",
   "tags": [
     "Vancouver",
     "water",
     "GPX",
     "cycling",
-    "washrooms"
+    "washrooms",
+    "Toronto",
+    "Ontario",
+    "drinking fountains",
+    "bottle filling"
   ],
   "icon": "route",
   "url": "/lastrefill/",
@@ -17,11 +21,11 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "City of Vancouver fountain, washroom, boundary and bikeway records are matched to a local route.",
+    "detail": "Vancouver supplies fountains, washrooms and bikeways. Toronto supplies seasonal park fountains and bottle fillers with dated status reports. Each city has a separate coverage boundary.",
     "cadence": "Daily",
     "probes": [
       {
-        "label": "Data retrieved",
+        "label": "Vancouver data retrieved",
         "url": "https://coolcode.ca/lastrefill/status.json",
         "path": [
           "retrieved"
@@ -34,7 +38,7 @@
         }
       },
       {
-        "label": "Fountain source update",
+        "label": "Vancouver fountain source update",
         "url": "https://coolcode.ca/lastrefill/status.json",
         "path": [
           "dates",
@@ -48,7 +52,7 @@
         }
       },
       {
-        "label": "Washroom source update",
+        "label": "Vancouver washroom source update",
         "url": "https://coolcode.ca/lastrefill/status.json",
         "path": [
           "dates",
@@ -60,6 +64,27 @@
           ],
           "unit": "washrooms"
         }
+      },
+      {
+        "label": "Toronto data retrieved",
+        "url": "https://coolcode.ca/lastrefill/toronto-status.json",
+        "path": [
+          "retrieved"
+        ],
+        "count_at": {
+          "path": [
+            "count"
+          ],
+          "unit": "seasonal water points"
+        }
+      },
+      {
+        "label": "Toronto fountain export",
+        "url": "https://coolcode.ca/lastrefill/toronto-status.json",
+        "path": [
+          "dates",
+          "fountains"
+        ]
       }
     ]
   }

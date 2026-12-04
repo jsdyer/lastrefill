@@ -1,5 +1,6 @@
 """Build route facilities, a closed jurisdiction boundary and a sourced example."""
 from city import dataset, publish
+import toronto
 
 
 def coords(row):
@@ -51,6 +52,8 @@ def main():
     if len(facilities) < 300 or len(route) < 20:
         raise ValueError('Facility or route coverage changed')
     dates = dict(fountains=fd, washrooms=wd, boundary=bd, bikeways=rd)
+    east = toronto.collect()
+    toronto.publish(east)
     publish(dict(facilities=facilities, boundary=ring, route=[[round(x,6),round(y,6)] for x,y in route], bikewayIds=[abs(i) for i in ids]), dict(count=len(facilities), fountains=len(fountains), washrooms=len(washrooms), unknown=unknown, latest=max(fd,wd), dates=dates))
 
 

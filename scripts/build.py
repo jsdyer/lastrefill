@@ -51,6 +51,11 @@ def build(root=ROOT):
     with tempfile.TemporaryDirectory(prefix="coolcode-tool-") as temporary:
         stage = Path(temporary) / "site"
         shutil.copytree(web, stage)
+        toronto = json.loads((stage / "toronto.json").read_text())
+        if len(toronto["facilities"]) != toronto["count"] or toronto["boundary"][0] != toronto["boundary"][-1]:
+            raise ValueError("Invalid Toronto inventory or boundary")
+        status = {key: toronto[key] for key in ("retrieved","dates","count","excluded")}
+        (stage / "toronto-status.json").write_text(json.dumps(status) + "\n")
         index = stage / "index.html"
         page = index.read_text(encoding="utf-8")
         for token, key in {"TITLE": "title", "DESCRIPTION": "description", "TOOL_ID": "id", "SOURCE_URL": "source"}.items():

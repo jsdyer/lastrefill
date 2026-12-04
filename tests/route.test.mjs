@@ -32,3 +32,15 @@ test('An out-and-back with sparse GPX vertices visits the same fountain twice',(
  const r=analyze([[[.2,1],[.8,1],[.2,1]]],d,100,'all');
  assert.equal(r.visits.length,2);assert.ok(r.visits[1].at>r.visits[0].at);
 });
+const toronto=JSON.parse(fs.readFileSync(new URL('../web/toronto.json',import.meta.url)));
+test('Toronto counts no year-round records and keeps closed inventory separate',()=>{
+ const run=filter=>analyze([toronto.route],toronto,200,filter);
+ assert.equal(run('year').visits.length,0);
+ assert.ok(run('all').visits.length>0);
+ assert.deepEqual(run('open').visits.map(v=>v.facility.id),run('all').visits.filter(v=>v.facility.markedOpen).map(v=>v.facility.id));
+});
+test('Toronto clips a crossing and excludes a Vancouver route',()=>{
+ const r=analyze([[[-79.8,43.7],[-78.9,43.7]]],toronto,50,'all');
+ assert.deepEqual(r.sections.map(s=>s.covered),[false,true,false]);
+ assert.equal(analyze([data.route],toronto,100,'all').longest,null);
+});

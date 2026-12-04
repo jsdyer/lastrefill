@@ -16,10 +16,31 @@ function project(p, a, b) {
   return { t, offset: Math.hypot(px-t*x,py-t*y) };
 }
 
+// Only edges overlapping a segment's latitude range can intersect it
+// or cross the horizontal ray used to classify a midpoint.
+function boundaryEdges(ring) {
+  const bands = new Map(), edges = [];
+  const band = y => Math.floor(y * 100);
+  for (let i=1; i<ring.length; i++) {
+    const edge = [ring[i-1], ring[i]], y = edge.map(p => band(p[1]));
+    edges.push(edge);
+    for (let k=Math.min(...y); k<=Math.max(...y); k++) {
+      if (!bands.has(k)) bands.set(k, []);
+      bands.get(k).push(edge);
+    }
+  }
+  return (a,b) => {
+    const low=band(Math.min(a[1],b[1])), high=band(Math.max(a[1],b[1]));
+    if (high===low) return bands.get(low) || [];
+    if (high-low>8) return edges;
+    const nearby=new Set();
+    for (let k=low; k<=high; k++) for (const edge of bands.get(k)||[]) nearby.add(edge);
+    return nearby;
+  };
+}
 function inside(p, ring) {
   let status = false;
-  for (let i=0; i<ring.length-1; i++) {
-    const a=ring[i], b=ring[i+1];
+  for (const [a,b] of ring) {
     if ((a[1]>p[1]) !== (b[1]>p[1]) && p[0] < (b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0]) status=!status;
   }
   return status;
@@ -27,8 +48,8 @@ function inside(p, ring) {
 const cross=(x,y,u,v)=>x*v-y*u;
 function portions(a,b,ring) {
   const fractions = [0,1], dx=b[0]-a[0], dy=b[1]-a[1];
-  for (let i=1;i<ring.length;i++) {
-    const c=ring[i-1], d=ring[i], ex=d[0]-c[0], ey=d[1]-c[1];
+  for (const [c,d] of ring) {
+    const ex=d[0]-c[0], ey=d[1]-c[1];
     const den=cross(dx,dy,ex,ey);
     if (!den) continue;
     const ax=c[0]-a[0], ay=c[1]-a[1];
@@ -48,21 +69,23 @@ function portions(a,b,ring) {
 
 export function analyze(tracks, data, radius, filter) {
   const visits=[], sections=[], gaps=[];
+  const edges=boundaryEdges(data.boundary);
+  const facilities=data.facilities.filter(f => f.kind!=='Fountain' || filter==='all' ||
+    (filter==='open' ? f.markedOpen===true : yearRound(f.season)));
   let total=0;
   for (const [track,points] of tracks.entries()) {
     let active=new Map();
     for (let i=1;i<points.length;i++) {
       const a=points[i-1], b=points[i], length=distance(a,b);
       if (!length) continue;
-      const parts=portions(a,b,data.boundary);
+      const parts=portions(a,b,edges(a,b));
       const next=new Map();
       for (const part of parts) {
         const last=sections.at(-1);
         if (last && last.track===track && last.covered===part.covered) last.to=total+length*part.to;
         else sections.push({track,covered:part.covered,from:total+length*part.from,to:total+length*part.to});
       }
-      for (const [idx,facility] of data.facilities.entries()) {
-        if (facility.kind==='Fountain' && filter==='year' && !yearRound(facility.season)) continue;
+      for (const [idx,facility] of facilities.entries()) {
         const p=facility.xy, margin=radius/65000;
         if (p[0]<Math.min(a[0],b[0])-margin || p[0]>Math.max(a[0],b[0])+margin ||
             p[1]<Math.min(a[1],b[1])-margin || p[1]>Math.max(a[1],b[1])+margin) continue;

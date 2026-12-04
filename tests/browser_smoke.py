@@ -2,6 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import os
 import shutil
 import tempfile
 import threading
@@ -24,7 +25,7 @@ def main():
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser = p.chromium.launch()
+                browser = p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
                 page = browser.new_page(viewport={"width": 1280, "height": 1000})
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
@@ -57,6 +58,21 @@ def main():
                 page.set_viewport_size({"width": 390, "height": 844})
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
+                page.locator('#city').select_option('toronto')
+                page.get_by_text('The Esplanade · straight-line example', exact=True).wait_for()
+                page.locator('#filter').select_option('all')
+                page.locator('#stops a[href*="toronto.ca"]').first.wait_for()
+                assert 'city=toronto' in page.locator('#example-link').get_attribute('href')
+                assert not page.locator('#wash').is_visible()
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                page.locator('#filter').select_option('year')
+                page.get_by_text('No matching facilities.',exact=False).wait_for()
+                page.locator('#file').set_input_files(dict(name='toronto.gpx',mimeType='application/gpx+xml',
+                    buffer=b'<gpx><rte><rtept lat="43.6468" lon="-79.37637"/><rtept lat="43.6497" lon="-79.3619"/></rte></gpx>'))
+                page.get_by_text('Entire track within Toronto coverage.',exact=False).wait_for()
+                page.locator('#city').select_option('vancouver')
+                page.get_by_text('This track does not enter the City of Vancouver.').wait_for()
+                assert page.locator('#routeName').inner_text()=='toronto.gpx'
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed")
