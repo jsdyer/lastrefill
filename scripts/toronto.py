@@ -84,6 +84,26 @@ def clean(value):
     return "" if value in (None, "None") else value.strip()
 
 
+def asset_id(properties):
+    value = str(properties.get("ASSET_ID")).strip()
+    if not value.isascii() or not value.isdecimal():
+        raise ValueError("Missing or invalid Toronto ASSET_ID")
+    return value
+
+
+def check_assets(facilities):
+    """Check this inventory without treating the export row number as an asset."""
+    seen = set()
+    for item in facilities:
+        # Toronto can repeat an asset number at different water stations.
+        # Compare the coordinates actually displayed, within this edition only.
+        point = tuple(item["xy"]) if item["kind"] == "Fountain" else None
+        key = (item["kind"], item["id"], point)
+        if key in seen:
+            raise ValueError(f"Ambiguous Toronto {item['kind']} ASSET_ID {item['id']}")
+        seen.add(key)
+
+
 def fountain(row):
     p = row["properties"]
     kinds = set(p["TYPE"].split(", "))
@@ -113,7 +133,7 @@ def fountain(row):
     )
     return dict(
         kind="Fountain",
-        id=str(p["ASSET_ID"]),
+        id=asset_id(p),
         name=clean(p["ALTERNATIVE_NAME"]) or p["LOCATION"] + " · " + p["TYPE"],
         location=clean(p["ADDRESS"]),
         season="Seasonal",
@@ -126,9 +146,10 @@ def fountain(row):
 def collect():
     rows, fd = export("parks-drinking-fountains", "Parks Drinking Fountains")
     wards, bd = export("city-wards", "City Wards Data")
-    if len(wards) != 25 or len({r["properties"]["_id"] for r in rows}) != len(rows):
-        raise ValueError("Review Toronto ward or record IDs")
+    if len(wards) != 25:
+        raise ValueError("Review Toronto ward count")
     facilities = [f for row in rows if (f := fountain(row))]
+    check_assets(facilities)
     if len(facilities) < 500:
         raise ValueError("Toronto inventory dropped substantially")
     return dict(

@@ -75,7 +75,7 @@ def ottawa_point(row):
 
 def toronto_washroom(row):
     p = row["properties"]
-    return dict(kind="Washroom",id=str(p["ASSET_ID"]),xy=point(row,"toronto"),
+    return dict(kind="Washroom",id=toronto.asset_id(p),xy=point(row,"toronto"),
                 name=toronto.clean(p["ALTERNATIVE_NAME"]) or p["LOCATION"],location=toronto.clean(p["ADDRESS"]),
                 note=join(p["TYPE"],p["ACCESSIBLE_FEATURES"],p["HOURS"],toronto.STATUS[str(p["Status"])],
                           (p["PostedDate"] or "")[:10],p["Reason"],p["Comments"],p["LOCATION_DETAILS"]))
@@ -103,9 +103,11 @@ def collect():
     o=dict(dates=dict(latest_fountain_edit=fd,boundary=bd),boundary=toronto.outline(wards),
            facilities=[ottawa_point(r) for r in of],route=[[-75.6894,45.412],[-75.6902,45.424]])
     tw,wd=toronto.export("washroom-facilities","Washroom Facilities")
-    if len(tw)<200 or len({r["properties"]["_id"] for r in tw})!=len(tw):
+    if len(tw)<200:
         raise ValueError("Review Toronto washroom inventory")
-    result={"hamilton":h,"ottawa":o,"toronto-washrooms":dict(dates=dict(washrooms=wd),facilities=[toronto_washroom(r) for r in tw])}
+    washrooms = [toronto_washroom(r) for r in tw]
+    toronto.check_assets(washrooms)
+    result={"hamilton":h,"ottawa":o,"toronto-washrooms":dict(dates=dict(washrooms=wd),facilities=washrooms)}
     for data in result.values():
         if "boundary" in data and data["boundary"][0]!=data["boundary"][-1]:
             raise ValueError("Open municipal boundary")
