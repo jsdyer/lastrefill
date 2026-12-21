@@ -32,7 +32,8 @@ class OntarioTests(unittest.TestCase):
             shutil.copytree(ROOT/'web',stage)
             guides.publish(stage)
             urls=ET.parse(stage/'sitemap.xml').findall('.//{*}loc')
-            self.assertEqual(len(urls),6)
+            self.assertEqual(len(urls),7)
+            self.assertIn(guides.BASE+'coquihalla/',[u.text for u in urls])
             for city in guides.NOTES:
                 html=(stage/'cities'/city/'index.html').read_text()
                 self.assertIn('Licence',html)

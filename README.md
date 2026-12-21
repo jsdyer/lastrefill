@@ -3,10 +3,23 @@
 [Open Last Refill](https://coolcode.ca/lastrefill/) to measure the longest stretch of a Vancouver, Toronto, Hamilton or Ottawa route without a mapped municipal drinking fountain. The included 2 km example follows City bikeway centreline segments from English Bay to Second Beach. You can also open a local GPX.
 
 <!-- coolcode:guide -->
+On the Coquihalla, compare northbound and southbound washroom exits between Hope and Kamloops. Try flush toilets and toggle direct access to see where Exit 228 matters. Print the sheet before leaving.
 Try Hamilton’s Bayfront Park example at 200 metres. Open the ranked refill gaps, then switch to reported bottle fillers and see which stretch grows. In Ottawa compare year-round stops with outdoor fountains. Many indoor stops depend on building hours. Toronto pairs seasonal park water postings with washrooms, and Vancouver’s English Bay example shows how winter schedules change the options. Browse each city by street or park without a file, or open a private GPX to measure covered sections. Washrooms never shorten a refill gap.
 <!-- /coolcode:guide -->
 
 A [saved example reading](https://coolcode.ca/lastrefill/?radius=100&filter=year&from=800#stops) opens the English Bay track at 800 metres with a 100-metre search radius and posted year-round fountains. The reading shows the subtraction behind the remaining distance. Each Vancouver fountain links to its City of Vancouver MAPID. The link beside the reading carries the current example settings.
+
+## Coquihalla washrooms
+
+[Open the Highway 5 strip](https://coolcode.ca/lastrefill/coquihalla/). Distances start at Othello in Hope or Afton in Kamloops. Enter kilometres along the strip or select a landmark. A stop at the selected position still counts. Mark it passed to move the start 10 metres past its exit. The second figure gives the extra distance beyond the next matching exit. For example, with flush toilets selected northbound, the first match is Coquihalla Lakes (47.94 km), followed by Britton Creek (50.49 km). The extra distance is 2.55 km. Requiring direct access removes Britton Creek.
+
+The route covers 185.61 km northbound and 185.99 km southbound. Eight BC rest areas appear at nine reviewed exit stations. Only Britton Creek has a shared interchange verified for both directions. The road log shows an additional northbound Zopkios exit but the facility inventory restricts access from that direction. We omit that approach. Special-use sites are labelled and can be excluded. Toilet, accessibility, parking and seasonal records describe the inventory, with no live confirmation of access or opening hours. Towns and private stops are outside this review. Nothing here changes the municipal GPX calculations.
+
+- [BC Ministry of Transportation rest areas](https://catalogue.data.gov.bc.ca/dataset/af9f5551-e605-4a6d-a056-444b680ed4ed), [ArcGIS layer 3](https://delivery.maps.gov.bc.ca/arcgis/rest/services/whse/bcgw_pub_whse_imagery_and_base_maps/MapServer/3). Retrieved 21 December 2026. Contains information licensed under the [Open Government Licence – British Columbia](https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc).
+- [BC Landmark Kilometre Inventory, July 2026 (PDF)](https://www2.gov.bc.ca/assets/gov/driving-and-transportation/transportation-infrastructure/engineering-standards-and-guidelines/traffic-engineering-and-safety/highway-safety/lki/lki_bc_202607.pdf), pages 225–243. Published distances along each carriageway run to the exit junction. Ramp lengths are omitted. Segments 2190, 2192 and 2094 run north, and 2095, 2193 and 2191 run south. Directional stationing avoids snapping a point across a median or onto a nearby parallel route.
+- To refresh this separate snapshot, manually check mainline distances, site numbers, signs and interchanges against the latest log. Query layer 3 with `where=1=1`, `outFields=*`, `outSR=4326` and `f=geojson`. Run `python3 scripts/coquihalla.py rest-areas.geojson --retrieved YYYY-MM-DD` with the actual retrieval date. The importer checks the associated highway, site number, name, direction, restrictions and direct-access flag. Review the diff before publishing. New facilities require review and explicit inclusion.
+
+Trip links carry direction, kilometres and filters in the URL fragment. No GPS readings, GPX data or persistent storage are used by the highway strip. The print sheet retains the reference dates and access caveats.
 
 ## Reading your route
 

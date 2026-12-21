@@ -103,6 +103,39 @@ def main():
                     page.locator('#query').fill('Park')
                     assert page.locator('article:visible').count()
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                for width in (320, 1280):
+                    page.set_viewport_size({"width":width,"height":920})
+                    page.goto(base+"coquihalla/")
+                    page.locator("#planner").wait_for()
+                    assert page.locator("#extra").inner_text()=="+15.14 km"
+                    page.locator("#flush").check()
+                    assert page.locator("#extra").inner_text()=="+2.55 km"
+                    page.locator("#direct").check()
+                    assert page.locator("#extra").inner_text()=="Last match"
+                    page.locator("#trucks").check()
+                    assert "Kamloops" in page.locator("#after").inner_text()
+                    page.locator("#reset").click()
+                    page.locator("#direction").select_option("SB")
+                    assert page.locator("#next").inner_text().startswith("Clapperton")
+                    page.locator("#stops button").first.click()
+                    assert page.locator("#next").inner_text().startswith("Britton Creek")
+                    assert page.locator("#from").input_value()=="51.58"
+                    link=page.locator("#link").get_attribute("href")
+                    page.goto(base+"coquihalla/"+link)
+                    page.reload()
+                    page.locator("#planner").wait_for()
+                    assert page.locator("#from").input_value()=="51.58"
+                    assert page.locator("#direction").input_value()=="SB"
+                    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                    page.locator("#from").fill("186")
+                    assert not page.locator("#results").is_visible()
+                    page.locator("#landmark").select_option("18599")
+                    assert "No further match" in page.locator("#now").text_content()
+                    page.emulate_media(media="print")
+                    assert page.locator("#stops li:visible").count()==4
+                    assert not page.locator("aside").is_visible()
+                    assert "unconfirmed" in page.locator(".check").inner_text()
+                    page.emulate_media(media="screen")
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed")

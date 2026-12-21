@@ -127,4 +127,4 @@ def publish(stage, *, report=False):
         'Explore four Canadian city inventories without a GPX file. Find a facility, check posted details or compare refill gaps along a route.',
         ''.join(cards),''.join(licences)))
     (stage/'sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
-        ''.join(f'<url><loc>{u}</loc></url>\n' for u in [BASE,*urls])+'</urlset>\n')
+        ''.join(f'<url><loc>{u}</loc></url>\n' for u in [BASE, BASE+'coquihalla/',*urls])+'</urlset>\n')

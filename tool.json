@@ -1,7 +1,7 @@
 {
   "id": "lastrefill",
   "title": "Last Refill",
-  "description": "Search drinking fountains and washrooms in Vancouver, Toronto, Hamilton and Ottawa. Compare refill gaps along a private GPX track or try a city example.",
+  "description": "Check Coquihalla washroom exits in both directions. Search drinking fountains and washrooms in Vancouver, Toronto, Hamilton and Ottawa or measure gaps along a GPX track.",
   "category": "places",
   "tags": [
     "Vancouver",
@@ -15,7 +15,11 @@
     "bottle filling",
     "Hamilton",
     "Ottawa",
-    "refill gaps"
+    "refill gaps",
+    "Coquihalla",
+    "rest stops",
+    "British Columbia",
+    "Highway 5"
   ],
   "icon": "route",
   "url": "/lastrefill/",
@@ -24,7 +28,7 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Municipal inventories include Vancouver seasons, Toronto park water and washroom postings, Hamilton bottle fillers and Ottawa indoor and outdoor fountains. Ottawa has no washroom layer. Check source dates and local access.",
+    "detail": "Municipal inventories include Vancouver seasons, Toronto park water and washroom postings, Hamilton bottle fillers and Ottawa indoor and outdoor fountains. Ottawa has no washroom layer. Check source dates and local access. Coquihalla exits use a separate BC rest area and road log snapshot. Live status is unconfirmed.",
     "cadence": "Daily",
     "probes": [
       {

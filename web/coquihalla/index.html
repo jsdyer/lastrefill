@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Coquihalla rest stops by direction · Last Refill</title>
+  <meta name="description" content="Compare the distance to the next two listed washroom exits on BC Highway 5 between Hope and Kamloops. Filter for facilities and print the drive.">
+  <link rel="canonical" href="https://coolcode.ca/lastrefill/coquihalla/">
+  <link rel="stylesheet" href="./road.css">
+  <script type="module" src="./planner.mjs"></script>
+  <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+</head>
+<body data-tool="lastrefill">
+<nav><a href="../">← Last Refill</a><a href="https://coolcode.ca/">CoolCode.ca</a></nav>
+<main>
+  <header>
+    <div class="badge" aria-hidden="true"><span>BC</span>5</div>
+    <div><p class="eyebrow">Hope &nbsp; / &nbsp; Merritt &nbsp; / &nbsp; Kamloops</p>
+      <h1>Coquihalla rest stops</h1>
+      <p>How far to the next washroom on your side if you miss an exit?</p>
+    </div>
+    <button id="print" disabled>Print trip sheet</button>
+  </header>
+  <p id="status" role="status">Loading BC Highway 5 records…</p>
+  <div id="planner" hidden>
+    <div class="grid">
+      <aside>
+        <h2>Plan your drive</h2>
+        <label>Direction
+          <select id="direction">
+            <option value="NB">North · To Kamloops</option>
+            <option value="SB">South · To Hope</option>
+          </select>
+        </label>
+        <label>Start at a landmark
+          <select id="landmark"></select>
+        </label>
+        <label id="prompt" for="from"></label>
+        <input type="number" id="from" min="0" step="0.01" inputmode="decimal" value="0" required aria-describedby="origin error">
+        <small id="origin"></small><span id="error" role="alert"></span>
+        <fieldset><legend>Require at every stop</legend><div id="filters"></div></fieldset>
+        <div class="row"><button id="reset">Reset</button><a id="link">Link to this trip</a></div>
+      </aside>
+      <div id="results">
+        <p id="trip"></p>
+        <section class="sign" aria-live="polite" aria-atomic="true">
+          <div><span class="tag" id="now">Next washroom exit</span><strong id="ahead"></strong><span id="next"></span></div>
+          <div><span class="tag" id="then">If you miss it</span><strong id="extra"></strong><span id="after"></span></div>
+        </section>
+        <p class="check"><strong>Opening today is unconfirmed.</strong> Check <a href="https://www.drivebc.ca/">DriveBC</a> and posted restrictions before relying on a stop. Chain-up and brake-check sites have special uses. Check vehicle eligibility.</p>
+        <section aria-labelledby="heading">
+          <div class="row"><h2 id="heading">Exits in driving order</h2><span id="count"></span></div>
+          <p class="hint">Distances follow the highway to each exit. Ramp and parking distances are excluded. Mark an exit passed to move the start 10 metres beyond it.</p>
+          <ol id="stops"></ol>
+          <p id="end"></p>
+        </section>
+      </div>
+    </div>
+  </div>
+  <section class="notes">
+    <h2>What’s included</h2>
+    <p id="edition"></p>
+    <p>Only reviewed highway washroom exits appear. Nearby towns, private services and the opposite carriageway are excluded. Distances are approximate and exclude ramps and parking. Year-round means the province lists the site for all seasons. Current openings, accessible paths, water quality and parking availability are unconfirmed.</p>
+    <p>Britton Creek has signed ramps in both directions at Exit 228. Zopkios has a northbound exit in the road log, but the rest area record restricts northbound access, so only the southbound stop appears here. We use the rest area layer for facilities, including commercial truck space.</p>
+    <details><summary>How to check a distance</summary>
+      <p>Each site links to the page in the July 2026 BC Landmark Kilometre Inventory that gives its exit distance along the road. The northbound strip joins segments 2190, 2192 and 2094. The southbound strip joins 2095, 2193 and 2191.</p>
+      <p>For example, northbound from Othello the Coquihalla Lakes exit is at 47.94 km. The Britton Creek exit is at 50.49 km, another 2.55 km along the highway. It requires the interchange. Select direct access to remove it.</p>
+      <p>Your inputs stay in this tab. A trip link includes your direction, starting distance and filters. It carries no GPS track. Print or save the sheet as a PDF before leaving.</p>
+    </details>
+  </section>
+</main>
+<footer>Contains information licensed under the <a href="https://www2.gov.bc.ca/gov/content/data/open-data/open-government-licence-bc">Open Government Licence – British Columbia</a>.
+  <p><a href="https://catalogue.data.gov.bc.ca/dataset/af9f5551-e605-4a6d-a056-444b680ed4ed">BC rest areas</a> · <a id="lki">BC road log (PDF)</a> · <a href="https://github.com/jsdyer/lastrefill">Source code</a></p>
+</footer>
+</body>
+</html>

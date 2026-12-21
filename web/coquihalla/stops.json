@@ -1,0 +1,194 @@
+{
+  "retrieved": "2026-12-21",
+  "lki": "https://www2.gov.bc.ca/assets/gov/driving-and-transportation/transportation-infrastructure/engineering-standards-and-guidelines/traffic-engineering-and-safety/highway-safety/lki/lki_bc_202607.pdf",
+  "NB": {
+    "length": 18561,
+    "landmarks": [
+      {
+        "at": 0,
+        "name": "Othello · Hope"
+      },
+      {
+        "at": 10937,
+        "name": "Coldwater · Merritt"
+      },
+      {
+        "at": 11335,
+        "name": "Nicola · Merritt"
+      },
+      {
+        "at": 18561,
+        "name": "Afton · Kamloops"
+      }
+    ],
+    "stops": [
+      {
+        "at": 3280,
+        "segment": 2190,
+        "local": 3280,
+        "page": 227,
+        "code": "R0179",
+        "name": "Box Canyon",
+        "special": "Chain-up area",
+        "toilets": 2,
+        "kind": "Pit",
+        "tables": 0,
+        "wheelchair": true,
+        "trucks": true,
+        "year": true,
+        "direct": true
+      },
+      {
+        "at": 4794,
+        "segment": 2190,
+        "local": 4794,
+        "page": 228,
+        "code": "R0181",
+        "name": "Coquihalla Lakes",
+        "special": null,
+        "toilets": 5,
+        "kind": "Flush",
+        "tables": 0,
+        "wheelchair": true,
+        "trucks": false,
+        "year": true,
+        "direct": true
+      },
+      {
+        "at": 5049,
+        "segment": 2190,
+        "local": 5049,
+        "page": 228,
+        "code": "R0096",
+        "name": "Britton Creek",
+        "special": null,
+        "toilets": 12,
+        "kind": "Flush",
+        "tables": 13,
+        "wheelchair": true,
+        "trucks": true,
+        "year": true,
+        "direct": false
+      },
+      {
+        "at": 11859,
+        "segment": 2094,
+        "local": 524,
+        "page": 238,
+        "code": "R0091",
+        "name": "Clapperton",
+        "special": "Chain-up area",
+        "toilets": 1,
+        "kind": "Pit",
+        "tables": 0,
+        "wheelchair": true,
+        "trucks": true,
+        "year": true,
+        "direct": true
+      },
+      {
+        "at": 17025,
+        "segment": 2094,
+        "local": 5690,
+        "page": 240,
+        "code": "R0212",
+        "name": "Inks Lake",
+        "special": "Brake check",
+        "toilets": 1,
+        "kind": "Pit",
+        "tables": 0,
+        "wheelchair": true,
+        "trucks": true,
+        "year": true,
+        "direct": true
+      }
+    ]
+  },
+  "SB": {
+    "length": 18599,
+    "landmarks": [
+      {
+        "at": 0,
+        "name": "Afton · Kamloops"
+      },
+      {
+        "at": 7212,
+        "name": "Nicola · Merritt"
+      },
+      {
+        "at": 7610,
+        "name": "Coldwater · Merritt"
+      },
+      {
+        "at": 18599,
+        "name": "Othello · Hope"
+      }
+    ],
+    "stops": [
+      {
+        "at": 5157,
+        "segment": 2095,
+        "local": 5157,
+        "page": 242,
+        "code": "R0200",
+        "name": "Clapperton",
+        "special": "Brake check",
+        "toilets": 1,
+        "kind": "Pit",
+        "tables": 0,
+        "wheelchair": true,
+        "trucks": true,
+        "year": true,
+        "direct": true
+      },
+      {
+        "at": 13376,
+        "segment": 2191,
+        "local": 5766,
+        "page": 233,
+        "code": "R0096",
+        "name": "Britton Creek",
+        "special": null,
+        "toilets": 12,
+        "kind": "Flush",
+        "tables": 13,
+        "wheelchair": true,
+        "trucks": true,
+        "year": true,
+        "direct": false
+      },
+      {
+        "at": 13691,
+        "segment": 2191,
+        "local": 6081,
+        "page": 234,
+        "code": "R0180",
+        "name": "Coquihalla Lakes",
+        "special": null,
+        "toilets": 5,
+        "kind": "Flush",
+        "tables": 0,
+        "wheelchair": true,
+        "trucks": false,
+        "year": true,
+        "direct": true
+      },
+      {
+        "at": 14609,
+        "segment": 2191,
+        "local": 6999,
+        "page": 234,
+        "code": "R0097",
+        "name": "Zopkios",
+        "special": "Brake check · Exit 217",
+        "toilets": 12,
+        "kind": "Flush",
+        "tables": 10,
+        "wheelchair": true,
+        "trucks": true,
+        "year": true,
+        "direct": true
+      }
+    ]
+  }
+}
