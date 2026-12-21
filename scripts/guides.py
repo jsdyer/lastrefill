@@ -5,13 +5,30 @@ import re
 
 BASE = 'https://coolcode.ca/lastrefill/'
 NOTES = {
-    'vancouver': 'Compare posted seasons, winter washroom hours and wheelchair access.',
+    'vancouver': 'Compare fountain seasons. Washroom hours and wheelchair access appear where the City supplies them.',
     'toronto': 'Check seasonal park water and washroom postings. A summer open flag can remain in winter.',
     'hamilton': 'Find bottle fillers, dog bowls and park washrooms. Fountain records have no operating season.',
     'ottawa': 'Compare outdoor and year-round fountains. Many are indoors. This inventory omits washrooms.',
 }
 FILTERS = {'Fountain':'Drinking water', 'Washroom':'Washrooms', 'year':'Year-round fountains',
            'open':'Water marked open (check date)', 'bottle':'Reported bottle fillers', 'outdoor':'Outdoor fountains'}
+
+
+def washroom_coverage(records, status):
+    """Separate missing details from missing facilities in the Vancouver export."""
+    rows = [f for f in records if f['kind'] == 'Washroom']
+    if (not rows or len(rows) != status['washrooms'] or len(records) != status['count']
+            or sum(f['kind'] == 'Fountain' for f in records) != status['fountains']):
+        raise ValueError('Incorrect Vancouver facility counts')
+    coverage = {}
+    for key in ('winter', 'summer', 'accessible'):
+        for row in rows:
+            if key not in row or (row[key] is not None and not isinstance(row[key], str)):
+                raise ValueError('Invalid Vancouver washroom field ' + key)
+        coverage[key] = sum(bool((row[key] or '').strip()) for row in rows)
+        if not coverage[key]:
+            raise ValueError('No Vancouver washroom values for ' + key)
+    return coverage
 
 
 def entry(f):
@@ -53,12 +70,20 @@ def page(stage, city, title, description, body, credits=''):
     return BASE+path
 
 
-def publish(stage):
+def publish(stage, *, report=False):
     def read(name):
         return json.loads((stage/(name+'.json')).read_text())
     source = (stage/'index.html').read_text()
     datasets = {k:read('data' if k=='vancouver' else k) for k in NOTES}
-    datasets['vancouver'].update(read('status'))
+    status = read('status')
+    coverage = washroom_coverage(datasets['vancouver']['facilities'], status)
+    status['washroom_coverage'] = coverage
+    (stage/'status.json').write_text(json.dumps(status, separators=(',', ':'))+'\n')
+    datasets['vancouver'].update(status)
+    details = (f"The City lists winter hours for {coverage['winter']} of {status['washrooms']} washrooms, "
+               f"summer hours for {coverage['summer']} and wheelchair access information for {coverage['accessible']}.")
+    if report and min(coverage.values()) * 2 < status['washrooms']:
+        print('::warning::Vancouver washroom details are incomplete. ' + details)
     extra = read('toronto-washrooms')
     for key,d in [('hamilton',datasets['hamilton']),('ottawa',datasets['ottawa']),('toronto-washrooms',extra)]:
         for field,kind in [('fountains','Fountain'),('washrooms','Washroom')]:
@@ -80,6 +105,8 @@ def publish(stage):
             totals += f' and {len(rows)-count:,} washroom records'
         dates = ', '.join(k.replace('_',' ')+' '+v for k,v in d['dates'].items())
         dates = f'Retrieved {d["retrieved"]}. Source dates · {dates}.'
+        if city=='vancouver':
+            dates += ' ' + details
         if city=='toronto':
             dates += f' Washrooms retrieved {extra["retrieved"]}, export {extra["dates"]["washrooms"]}.'
         credit = source.split('<!-- credit '+city+' -->')[1].split('<!-- /credit -->')[0]

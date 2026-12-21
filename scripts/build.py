@@ -83,7 +83,7 @@ def build(root=ROOT):
         if re.search(r"\{\{[A-Z_]+\}\}", page):
             raise ValueError("Unresolved template placeholder in web/index.html")
         index.write_text(page, encoding="utf-8")
-        guides.publish(stage)
+        guides.publish(stage, report=root == ROOT)
         (stage / ".nojekyll").touch()
         add_tool_navigation(stage)
         if output.exists():

@@ -17,6 +17,7 @@ function selectCity(name) {
   document.querySelector('label[for="from-metres"]').textContent='Position in metres from the start';
   $('wash-options').hidden=!data.facilities.some(f=>f.kind==='Washroom');
   $('city-note').textContent=place.note+(city==='vancouver'?'':' The example line illustrates distance only and provides no directions.');
+  if (city==='vancouver' && data.washroomNote) $('city-note').textContent+=' '+data.washroomNote;
   $('browse').textContent='Browse '+place.name+' facilities';
   $('browse').href='./cities/'+city+'/';
   $('filter').replaceChildren(...place.filters.map(([value,label])=>new Option(label,value)));
@@ -182,6 +183,9 @@ async function loadCity(name) {
       'Latest fountain row edit '+d.latest_fountain_edit+'. ' )+'Boundary source '+d.boundary+'.';
   } else {
     const [records,meta]=await Promise.all([load('data'),load('status')]);
+    const coverage=meta.washroom_coverage;
+    if (coverage) records.washroomNote='Of '+meta.washrooms+' washrooms, the City lists winter hours for '+coverage.winter+
+      ', summer hours for '+coverage.summer+' and wheelchair access information for '+coverage.accessible+'.';
     $('dates').textContent='Retrieved '+meta.retrieved+'. '+meta.fountains+' fountain records (city release '+meta.dates.fountains+', '+meta.unknown+' unknown seasons) and '+meta.washrooms+' washrooms (city release '+meta.dates.washrooms+').';
     cities.vancouver=records;
   }

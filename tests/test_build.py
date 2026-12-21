@@ -6,6 +6,7 @@ import tempfile
 import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from build import ROOT, build, metadata
+from guides import washroom_coverage
 
 
 class BuildTests(unittest.TestCase):
@@ -37,6 +38,23 @@ class BuildTests(unittest.TestCase):
     def test_url_matches_tool_id(self):
         self.edit(url="/different/")
         with self.assertRaises(ValueError): metadata(self.root)
+
+    def test_vancouver_reports_missing_hours_without_losing_facilities(self):
+        listed = dict(kind='Washroom', winter='10:00 am - Dusk', summer='8:00 am - Dusk', accessible='No')
+        blank = dict(kind='Washroom', winter=None, summer=None, accessible=None)
+        status = dict(washrooms=2, fountains=1, count=3)
+        rows = [listed, blank, dict(kind='Fountain')]
+        self.assertEqual(washroom_coverage(rows, status), dict(winter=1, summer=1, accessible=1))
+        for invalid in [rows[1:], [blank, blank, rows[-1]], [listed, dict(kind='Washroom'), rows[-1]],
+                        [listed, dict(blank, winter=7), rows[-1]]]:
+            with self.assertRaises(ValueError):
+                washroom_coverage(invalid, status)
+        build(self.root)
+        output = self.root / 'dist'
+        actual = json.loads((output / 'status.json').read_text())
+        coverage = actual['washroom_coverage']
+        self.assertIn(f"winter hours for {coverage['winter']} of {actual['washrooms']} washrooms",
+                      (output / 'cities/vancouver/index.html').read_text())
 
     def test_requires_a_source_sentence_and_a_guide_note(self):
         (self.root / "README.md").write_text("# A tool")

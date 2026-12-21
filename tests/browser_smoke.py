@@ -3,6 +3,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import os
+import json
 import shutil
 import tempfile
 import threading
@@ -40,7 +41,15 @@ def main():
                 page.locator('#radius').select_option('250')
                 page.locator('#filter').select_option('all')
                 page.get_by_text('Second Beach pool deck', exact=True).wait_for()
-                assert '10:00 am' in page.locator('#stops').inner_text()
+                snapshot = json.loads((ROOT/'web/data.json').read_text())
+                washrooms = [f for f in snapshot['facilities'] if f['kind']=='Washroom']
+                bathhouse = next(f for f in washrooms if f['name']=='English Bay Beach Park' and f['location']=='Bathhouse')
+                detail = page.locator('#stops article').filter(has_text='English Bay Beach Park').filter(has_text='Bathhouse').filter(has_text='Washroom')
+                expected = ' · '.join(label + ': ' + (bathhouse[key] or 'unknown')
+                                      for key, label in [('winter','Winter'),('summer','Summer'),('accessible','Wheelchair access')])
+                assert expected in detail.inner_text()
+                winter = sum(bool((f['winter'] or '').strip()) for f in washrooms)
+                assert f'winter hours for {winter},' in page.locator('#city-note').inner_text()
                 page.locator('#wash').uncheck()
                 assert 'Wheelchair access:' not in page.locator('#stops').inner_text()
                 sent = []

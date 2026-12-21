@@ -17,8 +17,20 @@ test('The City example distinguishes posted seasons and washroom hours',()=>{
  const year=analyze([data.route],data,200,'year'),all=analyze([data.route],data,200,'all');
  assert.ok(year.visits.some(v=>v.facility.name.includes('Second Beach') && v.facility.kind==='Fountain'));
  assert.ok(!year.visits.some(v=>v.facility.id==='DFPB0152'));assert.ok(all.visits.some(v=>v.facility.id==='DFPB0152'));
- assert.ok(all.visits.some(v=>v.facility.name==='English Bay Beach Park' && /10:00/.test(v.facility.winter)));
+ const bathhouse=data.facilities.find(f=>f.kind==='Washroom' && f.name==='English Bay Beach Park' && f.location==='Bathhouse');
+ assert.ok(bathhouse);
+ for (const result of [year,all]) assert.deepEqual(result.visits.find(v=>v.facility.name===bathhouse.name)?.facility,bathhouse);
  assert.ok(year.longest.to-year.longest.from>all.longest.to-all.longest.from);
+});
+test('A city washroom retains both posted and missing details without changing refill gaps',()=>{
+ const route=[[[.2,1],[.8,1]]];
+ const baseline=analyze(route,rect,100,'year');
+ for(const winter of ['10:00 am - Dusk',null]){
+  const facility={xy:[.4,1],kind:'Washroom',winter,summer:'8:00 am - Dusk',accessible:'No'};
+  const r=analyze(route,{...rect,facilities:[facility]},100,'year');
+  assert.deepEqual(r.visits.map(v=>v.facility),[facility]);
+  assert.deepEqual(r.gaps,baseline.gaps);
+ }
 });
 test('Return passes count separately and washrooms do not break refill gaps',()=>{
  const d={...rect,facilities:[{xy:[.4,1],kind:'Fountain',name:'Return point',season:'year-round'},{xy:[.8,1],kind:'Washroom'}]};
